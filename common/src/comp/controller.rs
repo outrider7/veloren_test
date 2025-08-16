@@ -215,10 +215,12 @@ pub enum InputKind {
     Primary = 0,
     Secondary = 1,
     Block = 2,
-    Ability(usize) = 3,
+        Ability(usize) = 3,
+        AirshipAscend = 6,
+        AirshipDescend = 7,
     Roll = 4,
     Jump = 5,
-    Fly = 6,
+    Fly = 8,
 }
 
 impl InputKind {
@@ -239,7 +241,7 @@ impl From<InputKind> for Option<ability::AbilityInput> {
             InputKind::Secondary => Some(AbilityInput::Secondary),
             InputKind::Roll => Some(AbilityInput::Movement),
             InputKind::Ability(index) => Some(AbilityInput::Auxiliary(index)),
-            InputKind::Jump | InputKind::Fly => None,
+            InputKind::Jump | InputKind::Fly | InputKind::AirshipAscend | InputKind::AirshipDescend => None,
         }
     }
 }

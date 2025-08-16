@@ -1490,6 +1490,44 @@ fn handle_ability(
     false
 }
 
+/// Handles airship vertical movement inputs
+pub fn handle_airship_movement(
+    data: &JoinData<'_>,
+    update: &mut StateUpdate,
+    input: InputKind,
+) -> bool {
+    // Only process airship inputs for airships that can fly
+    if let Body::Ship(ship) = data.body {
+        if ship.can_fly() {
+            // Calculate thrust similar to how fly_move handles airships
+            if let Some(force) = data.body.fly_thrust() {
+                let thrust = force;
+                let accel = thrust / data.mass.0;
+                
+                match input {
+                    InputKind::AirshipAscend => {
+                        // Apply upward thrust directly to velocity
+                        update.vel.0.z += data.dt.0 * accel * 0.5;
+                        true
+                    },
+                    InputKind::AirshipDescend => {
+                        // Apply downward thrust directly to velocity
+                        update.vel.0.z -= data.dt.0 * accel * 0.5;
+                        true
+                    },
+                    _ => false,
+                }
+            } else {
+                false
+            }
+        } else {
+            false
+        }
+    } else {
+        false
+    }
+}
+
 pub fn handle_input(
     data: &JoinData<'_>,
     output_events: &mut OutputEvents,
@@ -1508,6 +1546,13 @@ pub fn handle_input(
             handle_jump(data, output_events, update, 1.0);
         },
         InputKind::Fly => {},
+        InputKind::AirshipAscend | InputKind::AirshipDescend => {
+            // Handle airship vertical movement with dedicated function
+            if !handle_airship_movement(data, update, input) {
+                // If not handled by airship logic, fall back to ability system
+                handle_ability(data, update, output_events, input);
+            }
+        },
     }
 }
 

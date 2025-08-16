@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veloren Interactive Map</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        #mapContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #mapCanvas {
+            position: absolute;
+            cursor: grab;
+            image-rendering: pixelated;
+        }
+
+        #mapCanvas:active {
+            cursor: grabbing;
+        }
+
+        #ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #status {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            min-width: 200px;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button {
+            background: #4a5568;
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #5a6578;
+        }
+
+        button:active {
+            background: #3a4558;
+        }
+
+        button:disabled {
+            background: #2a2a2a;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        select {
+            background: #4a5568;
+            border: 1px solid #5a6578;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="range"] {
+            width: 100px;
+        }
+
+        .layer-toggle {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .layer-toggle input[type="checkbox"] {
+            margin: 0;
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .spinner {
+            border: 3px solid #333;
+            border-top: 3px solid #fff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: rgba(255, 0, 0, 0.8);
+            color: white;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .poi-info {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 12px;
+            max-width: 250px;
+            display: none;
+            pointer-events: none;
+            z-index: 1500;
+        }
+
+        .poi-info h4 {
+            margin: 0 0 5px 0;
+            color: #ffd700;
+        }
+
+        .poi-info p {
+            margin: 2px 0;
+            color: #ccc;
+        }
+        
+        #legend {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 200px;
+            display: none;
+        }
+        
+        #legend h4 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #ffd700;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            font-size: 11px;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 12px;
+            border-radius: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .legend-gradient {
+            width: 16px;
+            height: 80px;
+            border-radius: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="mapContainer">
+        <canvas id="mapCanvas"></canvas>
+        
+        <div id="ui">
+            <h3>Veloren Map</h3>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Layer:</label>
+                    <select id="layerSelect">
+                        <option value="terrain" selected>Terrain</option>
+                        <option value="altitude">Altitude</option>
+                        <option value="biome">Biome</option>
+                        <option value="temperature">Temperature</option>
+                        <option value="humidity">Humidity</option>
+                    </select>
+                </div>
+                
+                <div class="layer-toggle">
+                    <input type="checkbox" id="showPois" checked>
+                    <label for="showPois">Show POIs</label>
+                </div>
+                
+                <div class="control-group">
+                    <button id="togglePois">Show POIs</button>
+                    <button id="toggleGrid">Show Grid</button>
+                </div>
+                
+                <div class="control-group">
+                    <button id="zoomIn">Zoom In</button>
+                    <button id="zoomOut">Zoom Out</button>
+                </div>
+                
+                <div class="slider-container">
+                    <label>Opacity:</label>
+                    <input type="range" id="opacitySlider" min="0.1" max="1" step="0.1" value="1">
+                    <span id="opacityValue">100%</span>
+                </div>
+            </div>
+        </div>
+        
+        <div id="status">
+            <div>Zoom: <span id="zoomLevel">1.0x</span></div>
+            <div>LOD Level: <span id="lodLevel">0</span></div>
+            <div>Mouse: <span id="mousePos">0, 0</span></div>
+            <div>World Size: <span id="worldSize">Loading...</span></div>
+            <div>Max Height: <span id="maxHeight">Loading...</span></div>
+            <div>Sea Level: <span id="seaLevel">Loading...</span></div>
+        </div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <div>Loading map data...</div>
+        </div>
+        
+        <div id="poiInfo" class="poi-info">
+            <h4 id="poiName"></h4>
+            <p id="poiType"></p>
+            <p id="poiDescription"></p>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/map-renderer.js"></script>
+    <script src="js/poi-manager.js"></script>
+</body>
+</html>

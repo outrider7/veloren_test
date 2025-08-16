@@ -15,6 +15,10 @@ use specs::{
 };
 
 use self::{
+    airship::{
+        handle_claim_airship_event, handle_transfer_airship_owner_event,
+        handle_set_airship_access_event, handle_board_airship_event,
+    },
     entity_creation::{
         handle_create_aura_entity, handle_create_item_drop, handle_create_npc,
         handle_create_object, handle_create_ship, handle_create_special_entity,
@@ -30,6 +34,7 @@ use self::{
     trade::handle_process_trade_action,
 };
 
+mod airship;
 mod entity_creation;
 mod entity_manipulation;
 mod event_types;
@@ -201,6 +206,12 @@ impl Server {
         self.handle_serial_events(handle_tame_pet);
         self.handle_serial_events(handle_process_trade_action);
         self.handle_serial_events(handle_set_battle_mode);
+        
+        // Airship event handlers
+        self.handle_serial_events(handle_claim_airship_event);
+        self.handle_serial_events(handle_transfer_airship_owner_event);
+        self.handle_serial_events(handle_set_airship_access_event);
+        self.handle_serial_events(handle_board_airship_event);
     }
 
     pub fn handle_events(&mut self) -> Vec<Event> {

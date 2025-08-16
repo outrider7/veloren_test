@@ -1,6 +1,6 @@
 pub use common::event::{
-    AuraEvent, BonkEvent, BuffEvent, ChangeAbilityEvent, ChangeBodyEvent, ChangeStanceEvent,
-    ChatEvent, ClientDisconnectEvent, ClientDisconnectWithoutPersistenceEvent, ComboChangeEvent,
+    AuraEvent, BoardAirshipEvent, BonkEvent, BuffEvent, ChangeAbilityEvent, ChangeBodyEvent, ChangeStanceEvent,
+    ChatEvent, ClaimAirshipEvent, ClientDisconnectEvent, ClientDisconnectWithoutPersistenceEvent, ComboChangeEvent,
     CommandEvent, CreateAuraEntityEvent, CreateItemDropEvent, CreateNpcEvent, CreateObjectEvent,
     CreateShipEvent, CreateSpecialEntityEvent, CreateSpriteEvent, DeleteCharacterEvent,
     DeleteEvent, DestroyEvent, DialogueEvent, DownedEvent, EnergyChangeEvent,
@@ -10,9 +10,9 @@ pub use common::event::{
     LandOnGroundEvent, MakeAdminEvent, MineBlockEvent, MountEvent, NpcInteractEvent,
     ParryHookEvent, PoiseChangeEvent, PossessEvent, ProcessTradeActionEvent, RegrowHeadEvent,
     RemoveLightEmitterEvent, RequestPluginsEvent, RequestSiteInfoEvent, RespawnEvent,
-    SetBattleModeEvent, SetLanternEvent, SetPetStayEvent, ShockwaveEvent, ShootEvent, SoundEvent,
+    SetAirshipAccessEvent, SetBattleModeEvent, SetLanternEvent, SetPetStayEvent, ShockwaveEvent, ShootEvent, SoundEvent,
     StartInteractionEvent, StartTeleportingEvent, SummonBeamPillarsEvent, TamePetEvent,
-    TeleportToEvent, TeleportToPositionEvent, ThrowEvent, ToggleSpriteLightEvent, TransformEvent,
+    TeleportToEvent, TeleportToPositionEvent, ThrowEvent, ToggleSpriteLightEvent, TransferAirshipOwnerEvent, TransformEvent,
     UpdateCharacterDataEvent, UpdateMapMarkerEvent,
 };
 
@@ -89,6 +89,10 @@ macro_rules! server_events {
             RegrowHeadEvent
             SetBattleModeEvent
             SummonBeamPillarsEvent
+            ClaimAirshipEvent
+            TransferAirshipOwnerEvent
+            SetAirshipAccessEvent
+            BoardAirshipEvent
         }
     };
 }

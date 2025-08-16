@@ -202,6 +202,8 @@ impl ControlSettings {
             GameInput::MuteSfx => None,
             GameInput::MuteAmbience => None,
             GameInput::ToggleWalk => Some(KeyMouse::Key(VirtualKeyCode::B)),
+            GameInput::AirshipAscend => Some(KeyMouse::Key(VirtualKeyCode::Space)),
+            GameInput::AirshipDescend => Some(KeyMouse::Key(VirtualKeyCode::Z)),
         }
     }
 }

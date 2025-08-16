@@ -87,6 +87,12 @@ impl ControllerSettings {
         }
     }
 
+    pub fn insert_airship_controls(&mut self) {
+        self.insert_game_button_binding(GameInput::Fly, Button::Simple(GilButton::South));
+        self.insert_game_button_binding(GameInput::AirshipAscend, Button::Simple(GilButton::North));
+        self.insert_game_button_binding(GameInput::AirshipDescend, Button::Simple(GilButton::West));
+    }
+
     pub fn insert_menu_button_binding(&mut self, menu_input: MenuInput, button: Button) {
         if button != Button::default() {
             self.menu_button_map.insert(menu_input, button);

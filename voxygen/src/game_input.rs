@@ -174,6 +174,10 @@ pub enum GameInput {
     MuteAmbience,
     #[strum(serialize = "gameinput-togglewalk")]
     ToggleWalk,
+    #[strum(serialize = "gameinput-airshipascend")]
+    AirshipAscend,
+    #[strum(serialize = "gameinput-airshipdescend")]
+    AirshipDescend,
 }
 
 impl GameInput {

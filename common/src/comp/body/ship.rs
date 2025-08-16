@@ -11,16 +11,19 @@ use vek::*;
 
 // Doesn't include a lot of bodies...
 // Intentionally?
-pub const ALL_BODIES: [Body; 6] = [
+pub const ALL_BODIES: [Body; 8] = [
     Body::DefaultAirship,
     Body::AirBalloon,
+    Body::PlayerAirship,
+    Body::PlayerBalloon,
     Body::SailBoat,
     Body::Galleon,
     Body::Skiff,
     Body::Submarine,
 ];
 
-pub const ALL_AIRSHIPS: [Body; 2] = [Body::DefaultAirship, Body::AirBalloon];
+pub const ALL_AIRSHIPS: [Body; 4] = [Body::DefaultAirship, Body::AirBalloon, Body::PlayerAirship, Body::PlayerBalloon];
+pub const PLAYER_AIRSHIPS: [Body; 2] = [Body::PlayerAirship, Body::PlayerBalloon];
 pub const ALL_SHIPS: [Body; 6] = [
     Body::SailBoat,
     Body::Galleon,
@@ -44,6 +47,8 @@ pub enum Body {
     Submarine = 6,
     Carriage = 7,
     Cart = 8,
+    PlayerAirship = 9,
+    PlayerBalloon = 10,
 }
 
 impl From<Body> for super::Body {
@@ -68,8 +73,8 @@ impl Body {
     /// should be derived from the collider.
     pub fn manifest_entry(&self) -> Option<&'static str> {
         match self {
-            Body::DefaultAirship => Some("airship_human.structure"),
-            Body::AirBalloon => Some("air_balloon.structure"),
+            Body::DefaultAirship | Body::PlayerAirship => Some("airship_human.structure"),
+            Body::AirBalloon | Body::PlayerBalloon => Some("air_balloon.structure"),
             Body::SailBoat => Some("sail_boat.structure"),
             Body::Galleon => Some("galleon.structure"),
             Body::Skiff => Some("skiff.structure"),
@@ -82,8 +87,8 @@ impl Body {
 
     pub fn dimensions(&self) -> Vec3<f32> {
         match self {
-            Body::DefaultAirship | Body::Volume => Vec3::new(25.0, 50.0, 40.0),
-            Body::AirBalloon => Vec3::new(25.0, 50.0, 40.0),
+            Body::DefaultAirship | Body::PlayerAirship | Body::Volume => Vec3::new(25.0, 50.0, 40.0),
+            Body::AirBalloon | Body::PlayerBalloon => Vec3::new(25.0, 50.0, 40.0),
             Body::SailBoat => Vec3::new(12.0, 32.0, 6.0),
             Body::Galleon => Vec3::new(14.0, 48.0, 10.0),
             Body::Skiff => Vec3::new(7.0, 15.0, 10.0),
@@ -95,7 +100,7 @@ impl Body {
 
     fn balloon_vol(&self) -> f32 {
         match self {
-            Body::DefaultAirship | Body::AirBalloon | Body::Volume => {
+            Body::DefaultAirship | Body::AirBalloon | Body::PlayerAirship | Body::PlayerBalloon | Body::Volume => {
                 let spheroid_vol = |equat_d: f32, polar_d: f32| -> f32 {
                     (std::f32::consts::PI / 6.0) * equat_d.powi(2) * polar_d
                 };
@@ -140,21 +145,28 @@ impl Body {
     }
 
     pub fn can_fly(&self) -> bool {
-        matches!(self, Body::DefaultAirship | Body::AirBalloon | Body::Volume)
+        matches!(self, Body::DefaultAirship | Body::AirBalloon | Body::PlayerAirship | Body::PlayerBalloon | Body::Volume)
     }
 
-    pub fn vectored_propulsion(&self) -> bool { matches!(self, Body::DefaultAirship) }
+    pub fn vectored_propulsion(&self) -> bool { 
+        matches!(self, Body::DefaultAirship | Body::PlayerAirship) 
+    }
 
     pub fn flying_height(&self) -> f32 {
         if self.can_fly() {
             match self {
-                Body::DefaultAirship => 300.0,
-                Body::AirBalloon => 200.0,
+                Body::DefaultAirship | Body::PlayerAirship => 300.0,
+                Body::AirBalloon | Body::PlayerBalloon => 200.0,
                 _ => 0.0,
             }
         } else {
             0.0
         }
+    }
+
+    /// Check if this airship can be controlled by players
+    pub fn is_player_controllable(&self) -> bool {
+        matches!(self, Body::PlayerAirship | Body::PlayerBalloon)
     }
 
     pub fn has_water_thrust(&self) -> bool {

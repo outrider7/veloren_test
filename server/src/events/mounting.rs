@@ -1,11 +1,11 @@
 #[cfg(feature = "worldgen")] use std::sync::Arc;
 
 use common::{
-    comp::{self, pet::is_mountable},
+    comp::{self, pet::is_mountable, AirshipOwner, Body},
     consts::{MAX_MOUNT_RANGE, MAX_SPRITE_MOUNT_RANGE},
     event::MountEvent,
     link::Is,
-    mounting::{Mounting, Rider, VolumeMounting, VolumePos, VolumeRider},
+    mounting::{Mounting, Rider, VolumeMounting, VolumePos, VolumeRider, Volume},
     uid::Uid,
 };
 #[cfg(feature = "worldgen")]
@@ -121,35 +121,90 @@ fn handle_mount_volume(server: &mut Server, rider: EcsEntity, volume_pos: Volume
         if let Some(rider_uid) = maybe_uid
             && within_range
         {
-            let _link_successful = state
-                .link(VolumeMounting {
-                    pos: volume_pos,
-                    block,
-                    rider: rider_uid,
-                })
-                .is_ok();
-            #[cfg(feature = "worldgen")]
-            if _link_successful {
-                let uid_allocator = state.ecs().read_resource::<IdMaps>();
-                if let Some(rider_entity) = uid_allocator.uid_entity(rider_uid)
-                    && let Some(rider_actor) = state.entity_as_actor(rider_entity)
-                    && let Some(volume_pos) = volume_pos.try_map_entity(|uid| {
-                        let entity = uid_allocator.uid_entity(uid)?;
-                        state.read_storage::<RtSimEntity>().get(entity).map(|v| v.0)
+            // Check if this is an airship that requires permission
+            let can_mount = match volume_pos.kind {
+                Volume::Entity(mount_uid) => {
+                    // Get the airship entity
+                    let uid_allocator = state.ecs().read_resource::<common::uid::IdMaps>();
+                    if let Some(mount_entity) = uid_allocator.uid_entity(mount_uid) {
+                        // Check if this is a player-controllable airship
+                        let bodies = state.ecs().read_storage::<Body>();
+                        let is_player_airship = bodies.get(mount_entity)
+                            .map(|body| {
+                                if let Body::Ship(ship_body) = body {
+                                    ship_body.is_player_controllable()
+                                } else {
+                                    false
+                                }
+                            })
+                            .unwrap_or(false);
+                        
+                        if is_player_airship {
+                            // This is a player-controllable airship, check permissions
+                            let airship_owners = state.ecs().read_storage::<AirshipOwner>();
+                            let rider_groups = state.ecs().read_storage::<comp::Group>();
+                            let rider_alignments = state.ecs().read_storage::<comp::Alignment>();
+                            let rider_bodies = state.ecs().read_storage::<Body>();
+                            let rider_players = state.ecs().read_storage::<comp::Player>();
+                            
+                            if let Some(airship_owner) = airship_owners.get(mount_entity) {
+                                // Check if rider can control this airship
+                                airship_owner.can_control(
+                                    rider_uid,
+                                    rider_groups.get(rider),
+                                    rider_alignments.get(rider),
+                                    rider_bodies.get(rider),
+                                    rider_players.get(rider),
+                                )
+                            } else {
+                                // No owner component means anyone can mount (legacy behavior)
+                                true
+                            }
+                        } else {
+                            // Not a player airship, use normal mounting rules
+                            true
+                        }
+                    } else {
+                        false
+                    }
+                },
+                Volume::Terrain => {
+                    // Terrain mounting doesn't require special permissions
+                    true
+                }
+            };
+            
+            if can_mount {
+                let _link_successful = state
+                    .link(VolumeMounting {
+                        pos: volume_pos,
+                        block,
+                        rider: rider_uid,
                     })
-                {
-                    state
-                        .ecs()
-                        .write_resource::<RtSim>()
-                        .hook_character_mount_volume(
-                            &state.ecs().read_resource::<Arc<world::World>>(),
-                            state
-                                .ecs()
-                                .read_resource::<world::IndexOwned>()
-                                .as_index_ref(),
-                            volume_pos,
-                            rider_actor,
-                        );
+                    .is_ok();
+                #[cfg(feature = "worldgen")]
+                if _link_successful {
+                    let uid_allocator = state.ecs().read_resource::<IdMaps>();
+                    if let Some(rider_entity) = uid_allocator.uid_entity(rider_uid)
+                        && let Some(rider_actor) = state.entity_as_actor(rider_entity)
+                        && let Some(volume_pos) = volume_pos.try_map_entity(|uid| {
+                            let entity = uid_allocator.uid_entity(uid)?;
+                            state.read_storage::<RtSimEntity>().get(entity).map(|v| v.0)
+                        })
+                    {
+                        state
+                            .ecs()
+                            .write_resource::<RtSim>()
+                            .hook_character_mount_volume(
+                                &state.ecs().read_resource::<Arc<world::World>>(),
+                                state
+                                    .ecs()
+                                    .read_resource::<world::IndexOwned>()
+                                    .as_index_ref(),
+                                volume_pos,
+                                rider_actor,
+                            );
+                    }
                 }
             }
         }

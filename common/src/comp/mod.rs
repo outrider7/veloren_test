@@ -1,6 +1,7 @@
 pub mod ability;
 mod admin;
 pub mod agent;
+pub mod airship_owner;
 pub mod anchor;
 pub mod aura;
 pub mod beam;
@@ -49,6 +50,7 @@ pub use self::{
         Agent, Alignment, Behavior, BehaviorCapability, BehaviorState, PidController,
         TradingBehavior,
     },
+    airship_owner::{AirshipOwner, AirshipOwnerKind},
     anchor::Anchor,
     aura::{Aura, AuraChange, AuraKind, Auras, EnteredAuras},
     beam::Beam,

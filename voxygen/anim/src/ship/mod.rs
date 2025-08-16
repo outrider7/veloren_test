@@ -104,6 +104,8 @@ impl<'a> From<&'a Body> for SkeletonAttr {
                 Carriage => (0.0, 0.0, 0.0),
                 Cart => (0.0, 0.0, 0.0),
                 Volume => (0.0, 0.0, 0.0),
+                PlayerAirship => (0.0, 0.0, 0.0),
+                PlayerBalloon => (0.0, 0.0, 0.0),
             },
             bone1: match body {
                 DefaultAirship => (-13.0, -25.0, 10.0),
@@ -115,6 +117,8 @@ impl<'a> From<&'a Body> for SkeletonAttr {
                 Carriage => (0.0, 3.0, 2.0),
                 Cart => (0.0, 1.0, 1.0),
                 Volume => (0.0, 0.0, 0.0),
+                PlayerAirship => (0.0, 0.0, 0.0),
+                PlayerBalloon => (0.0, 0.0, 0.0),
             },
             bone2: match body {
                 DefaultAirship => (13.0, -25.0, 10.0),
@@ -126,6 +130,8 @@ impl<'a> From<&'a Body> for SkeletonAttr {
                 Carriage => (0.0, -3.0, 2.0),
                 Cart => (0.0, -2.5, 1.0),
                 Volume => (0.0, 0.0, 0.0),
+                PlayerAirship => (0.0, 0.0, 0.0),
+                PlayerBalloon => (0.0, 0.0, 0.0),
             },
             bone3: match body {
                 DefaultAirship => (0.0, -27.5, 8.5),
@@ -137,6 +143,8 @@ impl<'a> From<&'a Body> for SkeletonAttr {
                 Carriage => (0.0, 0.0, 0.0),
                 Cart => (0.0, 0.0, 0.0),
                 Volume => (0.0, 0.0, 0.0),
+                PlayerAirship => (0.0, 0.0, 0.0),
+                PlayerBalloon => (0.0, 0.0, 0.0),
             },
             bone1_ori: match body {
                 Carriage | Cart => std::f32::consts::PI * 0.5,

@@ -994,6 +994,22 @@ impl PlayState for SessionState {
                                     self.target_entity,
                                 );
                             },
+                            GameInput::AirshipAscend => {
+                                self.client.borrow_mut().handle_input(
+                                    InputKind::AirshipAscend,
+                                    state,
+                                    None,
+                                    self.target_entity,
+                                );
+                            },
+                            GameInput::AirshipDescend => {
+                                self.client.borrow_mut().handle_input(
+                                    InputKind::AirshipDescend,
+                                    state,
+                                    None,
+                                    self.target_entity,
+                                );
+                            },
                             GameInput::ToggleWield => {
                                 if state && controlling_char {
                                     let mut client = self.client.borrow_mut();

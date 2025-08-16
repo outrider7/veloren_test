@@ -1791,7 +1791,9 @@ impl Body {
             },
             Body::Ship(ship) => match ship {
                 ship::Body::DefaultAirship => (0.0, 0.0, 10.0),
+                ship::Body::PlayerAirship => (0.0, 0.0, 10.0),
                 ship::Body::AirBalloon => (0.0, 0.0, 5.0),
+                ship::Body::PlayerBalloon => (0.0, 0.0, 5.0),
                 ship::Body::SailBoat => (-2.0, -5.0, 4.0),
                 ship::Body::Galleon => (-2.0, -5.0, 4.0),
                 ship::Body::Skiff => (1.0, -2.0, 2.0),

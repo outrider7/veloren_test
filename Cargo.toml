@@ -25,6 +25,7 @@ members = [
     "world",
     "network",
     "network/protocol",
+    "map-server",
 ]
 
 ### LINTS ###

@@ -437,6 +437,41 @@ pub struct TransformEvent {
 
 pub struct StartInteractionEvent(pub Interaction);
 
+/// Events for airship interaction and ownership
+pub struct ClaimAirshipEvent {
+    /// The player attempting to claim the airship
+    pub player: EcsEntity,
+    /// The airship being claimed
+    pub airship: EcsEntity,
+}
+
+pub struct TransferAirshipOwnerEvent {
+    /// Current owner transferring the airship
+    pub current_owner: EcsEntity,
+    /// New owner receiving the airship
+    pub new_owner: EcsEntity,
+    /// The airship being transferred
+    pub airship: EcsEntity,
+}
+
+pub struct SetAirshipAccessEvent {
+    /// The player requesting access change (must be owner)
+    pub player: EcsEntity,
+    /// The airship to modify
+    pub airship: EcsEntity,
+    /// Whether to allow public access
+    pub public_access: bool,
+}
+
+pub struct BoardAirshipEvent {
+    /// The player attempting to board
+    pub player: EcsEntity,
+    /// The airship being boarded
+    pub airship: EcsEntity,
+    /// Optional specific position to mount to (e.g., pilot seat)
+    pub mount_pos: Option<crate::mounting::VolumePos>,
+}
+
 pub struct AuraEvent {
     pub entity: EcsEntity,
     pub aura_change: comp::AuraChange,
