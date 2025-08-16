@@ -45,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Croatian language support.
 - Made space for airship travel agent at docks.
 - Hired adventurers will now go to taverns in towns while the employer stays in the town.
+- New hide lineage armor set known as Serpentscale.
+- Added more varieties of house-building materials
 
 ### Changed
 
@@ -90,11 +92,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated Tidal Warrior model.
 - Emitted sfx now take into account both player and camera position, instead of just camera position, when determining volume.
 - Danari horns are now showed when wearing a hat or helmet.
-- Debuff icons have been updated to be more vibrant and identifiable. 
+- Debuff icons have been updated to be more vibrant and identifiable.
 - Made hammer skills descrptions clearer.
 - Updated airship docks to add more space between docking platforms.
 - Airships now travel along routes of many docks rather than out and back between two docks.
 - Airship docking time is reduced from 90 to 60 seconds.
+- All hide lienage armor sets now have helmets.
+- Increased gem spawn rates in caves; each gem node has a specific biome in which they generate more frequently.
 
 ### Removed
 
@@ -130,6 +134,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Npcs don't get angry if you kill a monster infront of them, and can get happy if you saved them from it.
 - Map markers are kept between character selection screens.
 - Using "/clear" now works when chat is not shown.
+- A server crash when loading some myrmion arenas.
 
 ## [0.17.0] - 2024-12-28
 

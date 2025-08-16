@@ -107,6 +107,7 @@ sprites! {
         FireBlock  = 0x03, // FireBlock for Burning Buff
         HotSurface = 0x04,
         Stones2    = 0x05, // Same as `Stones` but not collectible
+        TrainSmoke = 0x06,
     },
     // Furniture. In the future, we might add an attribute to customise material
     // TODO: Remove sizes and variants, represent with attributes
@@ -443,6 +444,7 @@ sprites! {
         TerracottaStatue = 0x46,
         TerracottaBlock = 0x47,
         MetalChain = 0x48,
+        Bell = 0x49,
     },
     // Decorative items, both natural and artificial
     Decor = 7 has Ori {
@@ -688,6 +690,7 @@ impl SpriteKind {
             SpriteKind::ShortCactus => 1.36,
             SpriteKind::MedFlatCactus => 1.36,
             SpriteKind::ShortFlatCactus => 0.91,
+            SpriteKind::Bell => 1.0,
             // TODO: Find suitable heights.
             SpriteKind::Apple
             | SpriteKind::Beehive
@@ -1161,16 +1164,16 @@ impl SpriteKind {
             SpriteKind::Silver => 6,
             SpriteKind::Bloodstone => 6,
             SpriteKind::Cobalt => 6,
-            SpriteKind::Coal => 6,
-            SpriteKind::Iron => 6,
+            SpriteKind::Coal => 4,
+            SpriteKind::Iron => 4,
             SpriteKind::Copper => 3,
             SpriteKind::Tin => 3,
             SpriteKind::Amethyst => 3,
-            SpriteKind::Ruby => 6,
+            SpriteKind::Ruby => 3,
             SpriteKind::Sapphire => 3,
             SpriteKind::Emerald => 3,
             SpriteKind::Topaz => 3,
-            SpriteKind::Diamond => 6,
+            SpriteKind::Diamond => 3,
             SpriteKind::Velorite => 3,
             SpriteKind::VeloriteFrag => 2,
             _ => return None,
@@ -1181,22 +1184,22 @@ impl SpriteKind {
     /// make an extra drop.
     pub fn mine_drop_interval(&self) -> u8 {
         match self {
-            SpriteKind::Gold => 2,
-            SpriteKind::Silver => 2,
-            SpriteKind::Bloodstone => 2,
-            SpriteKind::Cobalt => 2,
+            SpriteKind::Gold => 3,
+            SpriteKind::Silver => 3,
+            SpriteKind::Bloodstone => 3,
+            SpriteKind::Cobalt => 3,
             SpriteKind::Coal => 2,
             SpriteKind::Iron => 2,
             SpriteKind::Copper => 1,
             SpriteKind::Tin => 1,
-            SpriteKind::Emerald => 1,
-            SpriteKind::Sapphire => 1,
-            SpriteKind::Amethyst => 1,
-            SpriteKind::Topaz => 1,
-            SpriteKind::Diamond => 2,
-            SpriteKind::Ruby => 2,
-            SpriteKind::Velorite => 1,
-            SpriteKind::VeloriteFrag => 1,
+            SpriteKind::Emerald => 3,
+            SpriteKind::Sapphire => 3,
+            SpriteKind::Amethyst => 3,
+            SpriteKind::Topaz => 3,
+            SpriteKind::Diamond => 3,
+            SpriteKind::Ruby => 3,
+            SpriteKind::Velorite => 3,
+            SpriteKind::VeloriteFrag => 2,
             _ => 1,
         }
     }
